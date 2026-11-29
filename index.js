@@ -22,10 +22,10 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .header{padding:14px 18px 6px;position:relative;z-index:10;background:var(--bg);flex-shrink:0;width:calc(100% - 28px);max-width:1080px;margin:0 auto}
 .header h1{font-size:34px;font-weight:700;letter-spacing:-0.5px}
 .header p{font-size:14px;color:var(--text2);margin-top:2px}
-.page{display:none;position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:1080px;top:98px;max-height:calc(100vh - 216px);max-height:calc(100vh - 173px - env(safe-area-inset-bottom,0px));flex-direction:column;overflow:hidden;padding:12px 12px 0;background:var(--card);border:1px solid transparent;border-radius:22px;box-shadow:none}
+.page{display:none;position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:1080px;top:98px;max-height:calc(100vh - 216px);max-height:calc(100vh - 173px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 177px - env(safe-area-inset-bottom,0px));flex-direction:column;overflow:hidden;padding:12px 12px 0;background:var(--card);border:1px solid transparent;border-radius:22px;box-shadow:none}
 .page.active{display:flex}
 .page-fixed{flex:none}
-.page-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:0 0 8px}
+.page-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:0 0 16px}
 .card{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sep)}
 .row:last-child{border-bottom:none}
