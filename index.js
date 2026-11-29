@@ -25,7 +25,7 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .page{display:none;position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:1080px;top:98px;max-height:calc(100vh - 216px);max-height:calc(100vh - 173px - env(safe-area-inset-bottom,0px));flex-direction:column;overflow:hidden;padding:12px 12px 0;background:var(--card);border:1px solid transparent;border-radius:22px;box-shadow:none}
 .page.active{display:flex}
 .page-fixed{flex:none}
-.page-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:0 0 44px}
+.page-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:0 0 8px}
 .card{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sep)}
 .row:last-child{border-bottom:none}
@@ -304,7 +304,7 @@ function renderMods(){
   if(!ms.length){ document.getElementById('modulesList').innerHTML='<div class="empty"><div class="ico">'+I.box+'</div><p>暂无模块</p></div>'; document.getElementById('modExpandBar').style.display='none'; return; }
   var expanded = !!state.modExpanded;
   var shown = expanded ? ms : ms.slice(0,1);
-  var h='<div class="card" style="padding-top:6px;padding-bottom:6px">';
+  var h='<div class="card" style="padding-top:6px;padding-bottom:6px;margin-bottom:0">';
   shown.forEach(function(m){
     var ib=m.is_encrypted?'rgba(255,149,0,0.1)':'rgba(0,122,255,0.06)';
     var ie=m.is_encrypted?I.lock:I.doc;
