@@ -368,23 +368,68 @@ function copyModLink(id){ copyText(org()+'/api/modules/'+id+'/raw'); }
 function addToRex(url){ location.href='rex://widget?url='+url; }
 function addToRexMod(id){ addToRex(org()+'/api/modules/'+id+'/raw'); }
 function addToRexCol(slug){ addToRex(org()+'/api/collections/'+slug+'.rex'); }
+var openMenu = null;
+var menuOpenScrollTop = null;
+function closeAllMenus() {
+  document.querySelectorAll('.menu-drop').forEach(function(m) {
+    if (m.style.display === 'block') {
+      m.style.display = 'none';
+      if (m._wrap) { m._wrap.appendChild(m); m._wrap = null; }
+      m.style.position = '';
+      m.style.top = '';
+      m.style.left = '';
+      m.style.right = '';
+      m.style.bottom = '';
+      m.classList.remove('up');
+    }
+  });
+  openMenu = null;
+  menuOpenScrollTop = null;
+}
+function positionMenu(d, btn) {
+  var r = btn.getBoundingClientRect();
+  var mw = d.offsetWidth, mh = d.offsetHeight;
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var left = r.right - mw;
+  if (left < 8) left = 8;
+  if (left + mw > vw - 8) left = vw - 8 - mw;
+  var top = r.bottom + 4;
+  if (top + mh > vh - 8) top = r.top - 4 - mh;
+  if (top < 8) top = 8;
+  d.style.left = left + 'px';
+  d.style.top = top + 'px';
+}
 function toggleMenu(e, id) {
   e.stopPropagation();
   var d = document.getElementById('menu-' + id);
   var isOpen = d.style.display === 'block';
-  document.querySelectorAll('.menu-drop').forEach(function(m) { m.style.display = 'none'; });
+  closeAllMenus();
   if (!isOpen) {
+    var btn = e.currentTarget;
+    d._wrap = d.parentNode;
+    document.body.appendChild(d);
+    d.style.position = 'fixed';
     d.style.display = 'block';
-    d.classList.remove('up');
-    var pg = d.closest('.page');
-    if (pg && d.getBoundingClientRect().bottom > pg.getBoundingClientRect().bottom - 4) d.classList.add('up');
+    d.style.right = 'auto';
+    d.style.bottom = 'auto';
+    positionMenu(d, btn);
+    openMenu = d;
+    menuOpenScrollTop = document.getElementById('modulesList').scrollTop;
   }
 }
 document.addEventListener('click', function() {
-  document.querySelectorAll('.menu-drop').forEach(function(m) { m.style.display = 'none'; });
+  closeAllMenus();
 });
 document.getElementById('modulesList').addEventListener('scroll', function() {
-  document.querySelectorAll('.menu-drop').forEach(function(m) { m.style.display = 'none'; });
+  if (openMenu && menuOpenScrollTop !== null) {
+    var st = document.getElementById('modulesList').scrollTop;
+    if (Math.abs(st - menuOpenScrollTop) > 60) {
+      closeAllMenus();
+    } else if (openMenu._wrap) {
+      var btn = openMenu._wrap.querySelector('.btn-xs');
+      if (btn) positionMenu(openMenu, btn);
+    }
+  }
 }, {passive:true});
 function copyText(t){ navigator.clipboard.writeText(t).then(function(){ toast('已复制'); }).catch(function(){ toast('复制失败'); }); }
 
