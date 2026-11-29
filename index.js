@@ -39,6 +39,7 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .ico-sq>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .menu-wrap{position:relative;flex-shrink:0}
 .menu-drop{position:absolute;right:0;top:100%;margin-top:4px;background:var(--card);border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,0.12);padding:6px;min-width:150px;z-index:200;animation:fadeUp 0.15s ease}
+.menu-drop.up{top:auto;bottom:100%;margin-top:0;margin-bottom:4px}
 .menu-drop button{display:block;width:100%;padding:10px 14px;border:none;background:transparent;font-size:14px;text-align:left;border-radius:10px;cursor:pointer;color:var(--text);font-family:inherit}
 .menu-drop button:hover{background:var(--bg)}
 .menu-drop button.danger{color:var(--red)}
@@ -76,10 +77,11 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .btn-primary{background:var(--accent);color:#fff}
 .btn-ghost{background:transparent;color:var(--accent);font-size:12px;padding:4px 8px}
 .btn-sm{font-size:12px;padding:6px 14px}
+#modAdminBar{flex-shrink:0}#modAdminBar .btn-sm{padding:6px 10px;white-space:nowrap;flex-shrink:0}
 .empty{text-align:center;padding:64px 20px;color:var(--text3)}
 .empty .ico{font-size:52px;margin-bottom:12px;opacity:0.6}
 .empty p{font-size:14px}
-.dock{position:fixed;bottom:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:1080px;display:flex;justify-content:space-evenly;align-items:center;padding:8px 6px;background:var(--dock-bg);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border-radius:28px;box-shadow:0 -0.5px 0 rgba(0,0,0,0.08),0 -8px 32px rgba(0,0,0,0.08);z-index:100;height:70px}
+.dock{position:fixed;bottom:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:1080px;display:flex;justify-content:space-evenly;align-items:center;padding:8px 6px;background:var(--dock-bg);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border-radius:28px;box-shadow:0 -0.5px 0 rgba(0,0,0,0.08),0 -8px 32px rgba(0,0,0,0.08);z-index:100;height:70px}
 .dock-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 14px;border-radius:20px;cursor:pointer;border:none;background:none;font-family:inherit;transition:all 0.25s;min-width:60px;-webkit-tap-highlight-color:transparent}
 .dock-item .d-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center}
 .dock-item .d-icon svg{width:26px;height:26px}
@@ -158,11 +160,11 @@ input,textarea{user-select:text;-webkit-user-select:text}
 <div class="header"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;align-items:center;gap:10px"><img src="" id="headerIcon" style="width:28px;height:28px;border-radius:7px;object-fit:cover;display:none" onerror="this.style.display='none'"><div><h1 id="pageTitle">模块</h1><p id="pageSub">独立模块管理</p></div></div><button class="btn-xs" id="btnThemeToggle" onclick="toggleTheme()" style="margin-top:4px" title="切换主题"><span class="icon-link" id="themeIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/><path d="M21 12.8A8 8 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></span></button></div></div>
 
 <div id="page-modules" class="page">
-<div class="page-fixed"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:13px;color:var(--text2)" id="modCount">0 个模块</span><div id="modAdminBar" style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick="showNewMod()">+ 新建模块</button><label class="btn btn-primary btn-sm" style="position:relative;overflow:hidden;cursor:pointer">+ 上传模块<input type="file" multiple accept=".js,application/javascript,text/javascript" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0.01" onchange="doUploadMods(this)"></label><button class="btn btn-primary btn-sm" onclick="showImportUrl()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>链接添加</button></div></div><div id="modExpandBar" style="display:none;margin-bottom:10px"></div></div>
+<div class="page-fixed"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:13px;color:var(--text2);white-space:nowrap" id="modCount">0 个模块</span><div id="modAdminBar" style="display:flex;gap:4px"><button class="btn btn-primary btn-sm" onclick="showNewMod()">+ 新建模块</button><label class="btn btn-primary btn-sm" style="position:relative;overflow:hidden;cursor:pointer">+ 上传模块<input type="file" multiple accept=".js,application/javascript,text/javascript" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0.01" onchange="doUploadMods(this)"></label><button class="btn btn-primary btn-sm" onclick="showImportUrl()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>链接添加</button></div></div><div id="modExpandBar" style="display:none;margin-bottom:4px"></div></div>
 <div id="modulesList" class="page-scroll"></div></div>
 
 <div id="page-collections" class="page">
-<div class="page-fixed"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span id="colCount" style="font-size:13px;color:var(--text2)"></span><button class="btn btn-primary btn-sm" onclick="showAddCol()">+ 新建合集</button></div><div id="colExpandBar" style="display:none;margin-bottom:10px"></div></div>
+<div class="page-fixed"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span id="colCount" style="font-size:13px;color:var(--text2)"></span><button class="btn btn-primary btn-sm" onclick="showAddCol()">+ 新建合集</button></div><div id="colExpandBar" style="display:none;margin-bottom:4px"></div></div>
 <div id="collectionsList" class="page-scroll"></div></div>
 
 <div id="page-settings" class="page">
@@ -302,7 +304,7 @@ function renderMods(){
   if(!ms.length){ document.getElementById('modulesList').innerHTML='<div class="empty"><div class="ico">'+I.box+'</div><p>暂无模块</p></div>'; document.getElementById('modExpandBar').style.display='none'; return; }
   var expanded = !!state.modExpanded;
   var shown = expanded ? ms : ms.slice(0,1);
-  var h='<div class="card" style="padding-bottom:6px">';
+  var h='<div class="card" style="padding-top:6px;padding-bottom:6px">';
   shown.forEach(function(m){
     var ib=m.is_encrypted?'rgba(255,149,0,0.1)':'rgba(0,122,255,0.06)';
     var ie=m.is_encrypted?I.lock:I.doc;
@@ -371,7 +373,12 @@ function toggleMenu(e, id) {
   var d = document.getElementById('menu-' + id);
   var isOpen = d.style.display === 'block';
   document.querySelectorAll('.menu-drop').forEach(function(m) { m.style.display = 'none'; });
-  if (!isOpen) d.style.display = 'block';
+  if (!isOpen) {
+    d.style.display = 'block';
+    d.classList.remove('up');
+    var pg = d.closest('.page');
+    if (pg && d.getBoundingClientRect().bottom > pg.getBoundingClientRect().bottom - 4) d.classList.add('up');
+  }
 }
 document.addEventListener('click', function() {
   document.querySelectorAll('.menu-drop').forEach(function(m) { m.style.display = 'none'; });
