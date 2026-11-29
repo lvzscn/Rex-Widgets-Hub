@@ -210,7 +210,7 @@ var I = {
   eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
   poster:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20M8 3v5M14 3v5"/></svg>'
 };
-var state = { modules: [], collections: [], tab: 'modules', modExpanded: true, colExpanded: true, modReplaceId: null, isAuthed: false, isSub: false, isPub: false, subInfo: null };
+var state = { modules: [], collections: [], tab: 'modules', modExpanded: false, colExpanded: false, modReplaceId: null, isAuthed: false, isSub: false, isPub: false, subInfo: null };
 
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function fmt(b){ return b<1024?b+' B':(b/1024).toFixed(1)+' KB'; }
@@ -364,26 +364,10 @@ async function doUploadMods(input){
 }
 
 function copyModLink(id){ copyText(org()+'/api/modules/'+id+'/raw'); }
-// 一键导入：默认 Rex，未安装则回落到 Forward（fwd://widget?url=，合集用 .fwd 旧格式）
-function addToApp(rexUrl, fwdUrl){
-  var opened = false;
-  function onHide(){ opened = true; }
-  document.addEventListener('visibilitychange', onHide);
-  window.addEventListener('pagehide', onHide);
-  location.href = rexUrl;
-  setTimeout(function(){
-    document.removeEventListener('visibilitychange', onHide);
-    window.removeEventListener('pagehide', onHide);
-    if (!opened && !document.hidden) location.href = fwdUrl;
-  }, 1500);
-}
-function addToRexMod(id){
-  var raw = org()+'/api/modules/'+id+'/raw';
-  addToApp('rex://widget?url='+raw, 'fwd://widget?url='+raw);
-}
-function addToRexCol(slug){
-  addToApp('rex://widget?url='+org()+'/api/collections/'+slug+'.rex', 'fwd://widget?url='+org()+'/api/collections/'+slug+'.fwd');
-}
+// 一键添加到 Rex：跳转 rex://widget?url=<模块/合集订阅链接>
+function addToRex(url){ location.href='rex://widget?url='+url; }
+function addToRexMod(id){ addToRex(org()+'/api/modules/'+id+'/raw'); }
+function addToRexCol(slug){ addToRex(org()+'/api/collections/'+slug+'.rex'); }
 var openMenu = null;
 var menuOpenScrollTop = null;
 function closeAllMenus() {
