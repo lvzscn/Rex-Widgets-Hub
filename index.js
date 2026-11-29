@@ -364,10 +364,26 @@ async function doUploadMods(input){
 }
 
 function copyModLink(id){ copyText(org()+'/api/modules/'+id+'/raw'); }
-// 一键添加到 Rex：跳转 rex://widget?url=<模块/合集订阅链接>
-function addToRex(url){ location.href='rex://widget?url='+url; }
-function addToRexMod(id){ addToRex(org()+'/api/modules/'+id+'/raw'); }
-function addToRexCol(slug){ addToRex(org()+'/api/collections/'+slug+'.rex'); }
+// 一键导入：默认 Rex，未安装则回落到 Forward（fwd://widget?url=，合集用 .fwd 旧格式）
+function addToApp(rexUrl, fwdUrl){
+  var opened = false;
+  function onHide(){ opened = true; }
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', onHide);
+  location.href = rexUrl;
+  setTimeout(function(){
+    document.removeEventListener('visibilitychange', onHide);
+    window.removeEventListener('pagehide', onHide);
+    if (!opened && !document.hidden) location.href = fwdUrl;
+  }, 1500);
+}
+function addToRexMod(id){
+  var raw = org()+'/api/modules/'+id+'/raw';
+  addToApp('rex://widget?url='+raw, 'fwd://widget?url='+raw);
+}
+function addToRexCol(slug){
+  addToApp('rex://widget?url='+org()+'/api/collections/'+slug+'.rex', 'fwd://widget?url='+org()+'/api/collections/'+slug+'.fwd');
+}
 var openMenu = null;
 var menuOpenScrollTop = null;
 function closeAllMenus() {
