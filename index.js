@@ -2648,7 +2648,7 @@ renderMods=function(){
   Array.from(row.children).filter(function(el){return el.classList.contains('badge');}).forEach(function(b){badges.appendChild(b);});
   sub.prepend(badges);
   if(selectionMode){var check=document.createElement('input');check.type='checkbox';check.className='mod-check';check.checked=selectedModuleIds.has(id);check.disabled=bulkBusy;check.setAttribute('aria-label','选择 '+(m.title||m.filename));check.onchange=function(){check.checked?selectedModuleIds.add(id):selectedModuleIds.delete(id);row.classList.toggle('mod-selected',check.checked);renderBulkBar();};row.prepend(check);row.querySelector('.row-od').style.display='none';}
-  else{row.querySelector('.row-od').insertAdjacentHTML('beforebegin',rexButton(org()+(m.share_path||m.public_path||'/api/modules/'+encodeURIComponent(id)+'.js'),false));}
+  else{row.querySelector('.row-od').insertAdjacentHTML('beforebegin',rexButton(org()+(m.share_path||m.public_path||'/api/modules/'+encodeURIComponent(id)+'/raw'),false));}
   var grip=document.createElement('button');grip.type='button';grip.className='mod-grip';grip.title='拖到分组标签';grip.setAttribute('aria-label','拖动 '+(m.title||m.filename));grip.innerHTML='<svg viewBox="0 0 18 24"><circle cx="6" cy="5" r="1.4"/><circle cx="12" cy="5" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="6" cy="19" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>';grip.draggable=true;row.appendChild(grip);
   grip.ondragstart=function(e){e.stopPropagation();if(bulkBusy){e.preventDefault();return;}e.dataTransfer.setData('application/x-widget-modules',JSON.stringify(selectedModuleIds.has(id)?Array.from(selectedModuleIds):[id]));e.dataTransfer.effectAllowed='move';};
   grip.ondragend=function(){document.querySelectorAll('.drop-target').forEach(function(el){el.classList.remove('drop-target');});};
@@ -6083,7 +6083,7 @@ async function showShareModule(id){
    }catch(e){toast(e.message);}
   });
   var modal=document.querySelector('.modal-overlay:last-child .modal');
-  var old=document.createElement('button');old.className='btn btn-sm';old.textContent='复制原有模块地址';old.onclick=function(){copyText(org()+(m.public_path||'/api/modules/'+id+'.js'));};modal.querySelector('.btn-row').before(old);
+  var old=document.createElement('button');old.className='btn btn-sm';old.textContent='复制原有模块地址';old.onclick=function(){copyText(org()+(m.public_path||'/api/modules/'+id+'/raw'));};modal.querySelector('.btn-row').before(old);
  }catch(e){toast(e.message);}
 }
 function showSavedShare(m,url){
@@ -7551,7 +7551,7 @@ async function setModuleMaintenance(id,manual){
   });
 }
 
-function copyModLink(id){ var m=state.modules.find(function(m){return m.id===id;});copyText(org()+(m&&(m.share_path||m.public_path)||'/api/modules/'+id+'.js')); }
+function copyModLink(id){ var m=state.modules.find(function(m){return m.id===id;});copyText(org()+(m&&(m.share_path||m.public_path)||'/api/modules/'+id+'/raw')); }
 
 // ===== 源码在线编辑 =====
 var ed = { id:null, filename:'', orig:'', dirty:false, saving:false, warn:'' };
