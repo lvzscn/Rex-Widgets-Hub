@@ -6550,14 +6550,6 @@ var HTML = String.raw`<!DOCTYPE html>
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scrollbar-gutter:stable}
-/* ---- 自定义滚动条（仅触屏，滚动区域不变，只换滚动条显示） ---- */
-@media (pointer:coarse){
-  html.custom-scroll{scrollbar-width:none}
-  html.custom-scroll::-webkit-scrollbar{display:none}
-}
-#customScrollbar{position:fixed;right:3px;top:0;bottom:calc(42px + env(safe-area-inset-bottom,0px));width:5px;z-index:90;pointer-events:none;opacity:0;transition:opacity .3s}
-#customScrollbar .cs-thumb{position:absolute;top:0;left:0;width:5px;border-radius:3px;background:rgba(0,0,0,.35)}
-.dark #customScrollbar .cs-thumb{background:rgba(255,255,255,.4)}
 body{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;
   color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased;
@@ -6861,7 +6853,6 @@ document.querySelectorAll('.btn-mag').forEach(function(btn){
 <button class="dock-item" data-tab="settings" onclick="switchTab('settings')"><span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span><span class="d-label">设置</span></button></div>
 </div>
 
-<div id="customScrollbar" aria-hidden="true"><div class="cs-thumb"></div></div>
 <div id="editorOverlay">
   <div class="ed-bar">
     <button class="btn-xs" onclick="closeEditor()" style="font-size:16px">&#x2715;</button>
@@ -8223,48 +8214,6 @@ function showPrompt(title, def, cb) {
   }catch(e){}
 })();
 checkAuth();
-/* 自定义滚动条（仅触屏）：滚动区域不变，只换滚动条的显示，滑到底停在 dock 高度 */
-(function(){
-  try{
-    if(!window.matchMedia||!window.matchMedia('(pointer: coarse)').matches)return;
-    var track=document.getElementById('customScrollbar');
-    if(!track)return;
-    var thumb=track.querySelector('.cs-thumb');
-    if(!thumb)return;
-    var raf=0,hideTimer=0;
-    function layout(){
-      raf=0;
-      var doc=document.documentElement;
-      var vh=window.innerHeight;
-      var sh=doc.scrollHeight;
-      var st=window.scrollY||doc.scrollTop||0;
-      var trackH=track.getBoundingClientRect().height;
-      if(sh<=vh+1||trackH<=0){track.style.opacity='0';return;}
-      var thumbH=Math.max(40,(vh/sh)*trackH);
-      var maxTop=Math.max(0,trackH-thumbH);
-      var top=0;
-      if(sh>vh){top=Math.min(maxTop,Math.max(0,(st/(sh-vh))*maxTop));}
-      thumb.style.height=thumbH+'px';
-      thumb.style.transform='translateY('+top+'px)';
-    }
-    function schedule(){if(!raf)raf=requestAnimationFrame(layout);}
-    function onScroll(){
-      schedule();
-      track.style.opacity='1';
-      clearTimeout(hideTimer);
-      hideTimer=setTimeout(function(){track.style.opacity='0';},1000);
-    }
-    window.addEventListener('scroll',onScroll,{passive:true});
-    window.addEventListener('resize',schedule);
-    var main=document.querySelector('.main');
-    if(main&&window.MutationObserver){
-      var mo=new MutationObserver(schedule);
-      mo.observe(main,{childList:true,subtree:true});
-    }
-    document.documentElement.classList.add('custom-scroll');
-    layout();
-  }catch(e){}
-})();
 </script>
 <script>${zipUploadUI}</script>
 <script>${managementUI}</script>
