@@ -2715,6 +2715,11 @@ function hubReadDialog(title,body){
 function hubActionMenu(title,actions,note){
  var overlay=hubReadDialog(title,(note?'<p class="hub-help hub-menu-note">'+esc(note)+'</p>':'')+'<div class="hub-menu"></div>'),list=overlay.querySelector('.hub-menu');
  actions.forEach(function(item){var b=document.createElement('button');b.type='button';b.className='btn hub-menu-item'+(item[2]?' hub-danger':'');b.textContent=item[0];b.onclick=function(){overlay.remove();item[1]();};list.append(b);});
+ var _sy=window.scrollY||0,_sb=document.body?document.body.scrollTop:0,_sd=document.documentElement?document.documentElement.scrollTop:0;
+ function _onScroll(){var dy=Math.max(Math.abs((window.scrollY||0)-_sy),Math.abs((document.body?document.body.scrollTop:0)-_sb),Math.abs((document.documentElement?document.documentElement.scrollTop:0)-_sd));if(dy>70){_cleanup();overlay.remove();}}
+ function _cleanup(){window.removeEventListener('scroll',_onScroll,true);document.removeEventListener('scroll',_onScroll,true);}
+ window.addEventListener('scroll',_onScroll,true);document.addEventListener('scroll',_onScroll,true);
+ new MutationObserver(function(_,o){if(!overlay.isConnected){o.disconnect();_cleanup();}}).observe(document.body,{childList:true});
 }
 function showCollectionMembers(col){
  var mods=new Map(state.modules.map(function(m){return [m.id,m];}));
