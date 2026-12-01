@@ -6549,6 +6549,7 @@ var HTML = String.raw`<!DOCTYPE html>
   }
 }
 *{margin:0;padding:0;box-sizing:border-box}
+html{scrollbar-gutter:stable}
 body{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;
   color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased;
