@@ -7679,7 +7679,7 @@ async function saveEditor(){
   ed.saving = false; edSyncState();
 }
 
-var portalMenu = null, portalBtn = null, portalHome = null;
+var portalMenu = null, portalBtn = null, portalHome = null, portalOpenY = 0, portalOpenBody = 0, portalOpenDoc = 0;
 function placePortalMenu(){
   if(!portalMenu || !portalBtn) return;
   var br = portalBtn.getBoundingClientRect();
@@ -7694,6 +7694,11 @@ function placePortalMenu(){
   portalMenu.style.left = left + 'px';
   portalMenu.style.top = top + 'px';
   portalMenu.style.visibility = 'visible';
+}
+function onPortalScroll(){
+  var dy=Math.max(Math.abs((window.scrollY||0)-portalOpenY),Math.abs((document.body?document.body.scrollTop:0)-portalOpenBody),Math.abs((document.documentElement?document.documentElement.scrollTop:0)-portalOpenDoc));
+  if(dy>70){closeAllRowMenus();}
+  else{placePortalMenu();}
 }
 function toggleMenu(e, id) {
   e.stopPropagation();
@@ -7710,7 +7715,8 @@ function toggleMenu(e, id) {
   d.style.display = 'block';
   d.style.visibility = 'hidden';
   placePortalMenu();
-  window.addEventListener('scroll', placePortalMenu, true);
+  portalOpenY = window.scrollY||0; portalOpenBody = document.body?document.body.scrollTop:0; portalOpenDoc = document.documentElement?document.documentElement.scrollTop:0;
+  window.addEventListener('scroll', onPortalScroll, true);
   window.addEventListener('resize', placePortalMenu);
 }
 function closeAllRowMenus(){
@@ -7723,6 +7729,7 @@ function closeAllRowMenus(){
     portalMenu.style.top = '';
     if(portalHome) portalHome.appendChild(portalMenu);
     portalMenu = null; portalBtn = null; portalHome = null;
+    window.removeEventListener('scroll', onPortalScroll, true);
     window.removeEventListener('scroll', placePortalMenu, true);
     window.removeEventListener('resize', placePortalMenu);
   }
