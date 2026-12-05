@@ -6810,7 +6810,7 @@ document.querySelectorAll('.btn-mag').forEach(function(btn){
 
 <div class="main">
 <div id="page-modules" class="page">
-<div class="page-head"><span class="count" id="modCount">0 个模块</span><div class="actions"><span class="ios-search"><svg class="ios-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="ios-search-input" id="modSearch" type="search" placeholder="Search…" oninput="onModSearch()"><button class="ios-search-x" id="modSearchX" onclick="clearModSearch()" aria-label="清除搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button class="btn btn-sm btn-mag" onclick="showImportUrl()" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg> 链接</button><button class="btn btn-primary btn-sm btn-mag" onclick="showUploadMods()">&#xff0b; 上传</button></div></div>
+<div class="page-head"><span class="count" id="modCount">0 个模块</span><div class="actions"><span class="ios-search"><svg class="ios-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="ios-search-input" id="modSearch" type="search" placeholder="Search…" oninput="onModSearch()"><button class="ios-search-x" id="modSearchX" onclick="clearModSearch()" aria-label="清除搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span><button class="btn btn-sm btn-mag" onclick="showImportUrl()" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg> 链接</button><button class="btn btn-primary btn-sm btn-mag" onclick="showNewMod()">&#xff0b; 新建</button><button class="btn btn-primary btn-sm btn-mag" onclick="showUploadMods()">&#xff0b; 上传</button></div></div>
 <div style="display:flex;gap:6px;align-items:flex-start"><div class="folder-tabs" id="groupTabs" style="display:flex;gap:6px;overflow-x:auto;padding:2px 4px 12px;scrollbar-width:none;flex:1;min-width:0"></div><div class="od-root" id="groupOdRoot"><button class="ftab od-trigger" onclick="toggleGroupMenu(event)" aria-haspopup="menu" aria-expanded="false" style="color:var(--accent);border-style:dashed;background:transparent;flex-shrink:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;vertical-align:-2px"><path d="M12 5v14M5 12h14"/></svg> 分组<svg class="od-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="m6 9 6 6 6-6"/></svg></button><div class="od-menu" role="menu"><button class="mi" role="menuitem" onclick="closeGroupMenu();showNewGroup()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0"><path d="M12 5v14M5 12h14"/></svg>新建分组</button><button class="mi" role="menuitem" onclick="closeGroupMenu();showGroupSort()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>管理分组</button></div></div></div><div id="modulesList"><div class="card" style="padding:10px 18px 6px"><div class="skel-row"><div class="skel-ico"></div><div class="skel-tx"><div class="skel-l1"></div><div class="skel-l2"></div></div></div><div class="skel-row"><div class="skel-ico"></div><div class="skel-tx"><div class="skel-l1"></div><div class="skel-l2"></div></div></div><div class="skel-row"><div class="skel-ico"></div><div class="skel-tx"><div class="skel-l1"></div><div class="skel-l2"></div></div></div></div></div></div>
 
 <div id="page-collections" class="page">
@@ -7430,6 +7430,28 @@ async function saveSortOrder(){
   } catch(e) {
     toast('保存异常: ' + String(e).slice(0,100));
   }
+}
+function showNewMod(){
+  var busy=false;
+  showModal('新建模块',
+    '<label>模块名称</label><input class="input" id="newModTitle" placeholder="例如：天气组件">'+
+    '<label>模块代码（JS）</label><textarea class="input" id="newModCode" style="min-height:160px;font-family:monospace;font-size:13px;resize:vertical" placeholder="在此粘贴模块代码..."></textarea>'+
+    '<label>新模块分组</label><select class="input" id="newModGroup">'+groupOptions('')+'</select>'+
+    '<p style="font-size:12px;color:var(--text2);margin:6px 0 0">保存后直接创建为新模块；名字以这里填的为准。</p>',
+    async function(close){
+      if(busy) return;
+      var title=document.getElementById('newModTitle').value.trim();
+      var code=document.getElementById('newModCode').value;
+      if(!title){ toast('请输入模块名称'); return; }
+      if(!code.trim()){ toast('请输入模块代码'); return; }
+      busy=true;
+      try{
+        var r=await api('/api/admin/modules/create',{method:'POST',timeout:120000,json:{title:title,code:code,group_id:document.getElementById('newModGroup').value}});
+        if(!r||!r.ok) throw new Error(r&&r.error?r.error:'创建失败');
+        toast('模块已创建'); close(); await loadAll();
+      }catch(e){ toast(e.message); }
+      finally{ busy=false; }
+    });
 }
 function showUploadMods(){
   var busy=false;
@@ -9063,6 +9085,37 @@ var worker_default = {
           });
         }
         return json({ error: "Method not allowed" }, 405);
+      }
+      if (path === "/api/admin/modules/create") {
+        if (!await verifyAuth(request)) return json({ error: "Unauthorized" }, 401);
+        if (method !== "POST") return json({ error: "Method not allowed" }, 405);
+        try {
+          const body = await request.json().catch(() => ({}));
+          const title = cleanTitle(body.title);
+          const code = typeof body.code === "string" ? body.code : "";
+          const groupId = typeof body.group_id === "string" ? body.group_id : "";
+          if (!title) throw new Error("请输入模块名称");
+          if (!code.trim()) throw new Error("请输入模块代码");
+          if (groupId) {
+            const g = await DB.prepare("SELECT id FROM groups WHERE id=?").bind(groupId).first();
+            if (!g) throw new Error("分组不存在，请重新选择");
+          }
+          const filename = safeFilename(title, crypto.randomUUID());
+          const file = new File([code], filename, { type: "application/javascript" });
+          const preview = await previewUploads(env, [file], groupId, uploadHelpers);
+          const row = preview.rows[0];
+          if (row.kind === "invalid" || row.kind === "conflict") throw new Error(row.reason || "该模块无法创建");
+          if (row.kind === "identical") throw new Error("已存在内容完全相同的模块「" + (row.target?.title || row.target?.filename || "") + "」，未重复创建");
+          if (row.kind !== "new") throw new Error(row.target ? "已存在同名或同 ID 的模块「" + (row.target.title || row.target.filename) + "」，请修改名称或代码后再试" : "模块库已有匹配项目，未新增重复模块");
+          const result = await commitUpload(env, { job_id: preview.job_id, index: 0, action: "new", target_id: "", filename: void 0, mode: "", version: "", file }, uploadHelpers);
+          if (!result || !result.ok) throw new Error("创建失败");
+          await withModuleLock(env, "module:" + result.module_id, async () => {
+            await DB.prepare("UPDATE modules SET title=?, title_locked=1, updated_at=? WHERE id=?").bind(title, Date.now(), result.module_id).run();
+          });
+          return json({ ok: true, id: result.module_id, filename: result.filename, effective_filename: result.effective_filename });
+        } catch (e) {
+          return json({ error: String(e.message || e) }, 400);
+        }
       }
       if (path === "/api/admin/modules") {
         if (!await verifyAuth(request)) return json({ error: "Unauthorized" }, 401);
