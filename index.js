@@ -493,14 +493,16 @@ function contentTypeForFilename(name2) {
 function downloadFilename(mod) {
   const title2 = resolveTitle({ ...mod, filename: mod.effective_filename || mod.filename });
   const filename2 = safeFilename(title2, mod.id, true);
+  const extMatch = String(mod.effective_filename || mod.filename || "").toLowerCase().match(/\.([a-z0-9]{1,10})$/);
+  const ext = extMatch ? extMatch[1] : "js";
   const version = String(mod.version ?? "").trim().replace(/^v(?=\d)/i, "").replace(/[\/\\<>:"|?*\u0000-\u001f\u007f]/g, "-").replace(/[\s_-]+/g, "-").replace(/rex/gi, "").replace(/^[.\s_-]+|[.\s_-]+$/g, "").slice(0, 40);
-  if (!version) return filename2;
+  if (!version) return filename2.slice(0, -3) + "." + ext;
   const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const sameVersion = new RegExp("(?:[-_\\s]+v?|\\(v?|\\[v?)" + escaped + "[)\\]]?$", "i");
   const base = filename2.slice(0, -3).replace(sameVersion, "") || filename2.slice(0, -3);
   const suffix = "-v" + version;
   const stem = [...base].slice(0, 150 - [...suffix].length).join("").replace(/[.\s_-]+$/g, "") || "module-" + token(mod.id);
-  return stem + suffix + ".js";
+  return stem + suffix + "." + ext;
 }
 function revision2(m) {
   return JSON.stringify([m.filename, m.updated_at, m.file_key, m.content_hash, m.name_revision]);
@@ -8855,7 +8857,7 @@ var worker_default = {
           if (!bytes) return json({ error: "\u6A21\u5757\u6587\u4EF6\u7F3A\u5931\uFF0C\u65E0\u6CD5\u4E0B\u8F7D" }, 404);
           const m = await decorateNameOne(env, mod);
           return new Response(bytes, { headers: {
-            "Content-Type": "application/javascript; charset=utf-8",
+            "Content-Type": contentTypeForFilename(m.effective_filename),
             "Content-Disposition": contentDisposition(downloadFilename(m), true),
             "Content-Length": String(bytes.byteLength),
             "Cache-Control": "private, no-store",
