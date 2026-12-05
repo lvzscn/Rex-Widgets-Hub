@@ -375,6 +375,16 @@ function safeFilename(value, id = "", clean3 = false) {
   stem = [...stem].slice(0, 150).join("");
   return (stem || "module-" + token(id)) + ".js";
 }
+function safeFilenameAny(value, id = "") {
+  let stem = String(value || "").toWellFormed().normalize("NFC").replace(/[/\\<>:"|?*\u0000-\u001f\u007f]/g, "-");
+  stem = stem.replace(/^[.\s_-]+|[.\s_-]+$/g, "");
+  const dot = stem.lastIndexOf(".");
+  const hasExt = dot > 0 && dot < stem.length - 1;
+  const ext = hasExt ? stem.slice(dot) : ".js";
+  const base = hasExt ? stem.slice(0, dot) : stem;
+  const clean = [...base].slice(0, 150).join("");
+  return (clean || "module-" + token(id)) + ext;
+}
 function validateFilename(value) {
   if (typeof value !== "string" || !value.trim() || value !== safeFilename(value) || !value.endsWith(".js"))
     throw Error("\u8BF7\u586B\u5199\u4E0D\u542B\u8DEF\u5F84\u6216\u7279\u6B8A\u5B57\u7B26\u3001\u4EE5 .js \u7ED3\u5C3E\u7684\u6587\u4EF6\u540D\uFF08\u6700\u957F 150 \u5B57\uFF09");
@@ -421,24 +431,33 @@ async function decorateNameOne(env, module) {
   return withName(module, n);
 }
 function modulePath(m, legacy = "raw") {
-  if (m.named_url) return "/api/modules/" + m.id + "/file/" + encodeURIComponent(m.effective_filename);
+  if (m.named_url && /\.js$/i.test(m.effective_filename || "")) return "/api/modules/" + m.id + "/file/" + encodeURIComponent(m.effective_filename);
   return "/api/modules/" + m.id + (legacy === "js" ? ".js" : "/raw");
 }
-function uniqueName(name2, id, occupied) {
+function uniqueName(name2, id, occupied, keepExt = false) {
   if (!occupied.has(key(name2))) return name2;
-  const suffix = "-" + token(id), stem = [...name2.slice(0, -3)].slice(0, 130).join("");
+  const suffix = "-" + token(id);
+  if (keepExt) {
+    const dot = name2.lastIndexOf(".");
+    const ext = dot > 0 ? name2.slice(dot) : ".js";
+    const stem = [...(dot > 0 ? name2.slice(0, dot) : name2)].slice(0, 130).join("");
+    let candidate = stem + suffix + ext, n = 2;
+    while (occupied.has(key(candidate))) candidate = stem + suffix + "-" + n++ + ext;
+    return candidate;
+  }
+  const stem = [...name2.slice(0, -3)].slice(0, 130).join("");
   let candidate = stem + suffix + ".js", n = 2;
   while (occupied.has(key(candidate))) candidate = stem + suffix + "-" + n++ + ".js";
   return candidate;
 }
-async function prepareName(env, id, original, { requested, existing = false, preferred, reserved = [] } = {}) {
+async function prepareName(env, id, original, { requested, existing = false, preferred, reserved = [], keepExt = false } = {}) {
   const names = await nameRows(env), old = names.find((n) => n.module_id === id);
   const modules = (await env.DB.prepare("SELECT id,filename FROM modules").all()).results || [];
   const byId = new Map(names.map((n) => [n.module_id, n]));
   const occupied = /* @__PURE__ */ new Set([...modules.filter((m) => m.id !== id).map((m) => key(byId.get(m.id)?.filename || safeFilename(m.filename, m.id))), ...reserved.map(key)]);
   const auto = (await namingSettings(env)).auto_clean;
-  const proposed = requested !== void 0 ? validateFilename(requested) : old?.filename || safeFilename(preferred || original, id, !existing && auto);
-  const filename2 = uniqueName(proposed, id, occupied);
+  const proposed = requested !== void 0 ? validateFilename(requested) : old?.filename || (keepExt ? safeFilenameAny(preferred || original, id) : safeFilename(preferred || original, id, !existing && auto));
+  const filename2 = uniqueName(proposed, id, occupied, keepExt);
   const originals = [...new Set([...old ? JSON.parse(old.originals) : [], original, preferred].filter(Boolean))];
   return {
     module_id: id,
@@ -457,6 +476,19 @@ function contentDisposition(name2, attachment = false) {
   const encoded = encodeURIComponent(name2).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   const ascii = name2.replace(/[^\x20-\x7e]|["\\]/g, "_");
   return (attachment ? "attachment" : "inline") + '; filename="' + ascii + `"; filename*=UTF-8''` + encoded;
+}
+function contentTypeForFilename(name2) {
+  const ext = String(name2 || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+  switch (ext ? ext[1] : "") {
+    case "js": return "application/javascript; charset=utf-8";
+    case "json": return "application/json; charset=utf-8";
+    case "txt": case "md": return "text/plain; charset=utf-8";
+    case "html": return "text/html; charset=utf-8";
+    case "css": return "text/css; charset=utf-8";
+    case "xml": return "application/xml";
+    case "csv": return "text/csv";
+    default: return "text/plain; charset=utf-8";
+  }
 }
 function downloadFilename(mod) {
   const title2 = resolveTitle({ ...mod, filename: mod.effective_filename || mod.filename });
@@ -647,7 +679,7 @@ function validateFile(buffer, encrypted) {
   if (!/WidgetMetadata|\bexport\s|\bfunction\b|\b(?:const|let|var)\s/.test(head)) throw new Error("\u65E0\u6CD5\u8BC6\u522B\u6A21\u5757\u5185\u5BB9");
 }
 async function describeFile(file, helpers, skipValidate = false) {
-  if (!/\.js$/i.test(file.name)) throw new Error("\u53EA\u63A5\u53D7 .js \u6587\u4EF6");
+  if (!skipValidate && !/\.js$/i.test(file.name)) throw new Error("\u53EA\u63A5\u53D7 .js \u6587\u4EF6");
   if (file.size > 25 * 1024 * 1024) throw new Error("\u5355\u4E2A\u6587\u4EF6\u4E0D\u80FD\u8D85\u8FC7 25 MB");
   const buffer = await file.arrayBuffer();
   const encrypted = helpers.isEncrypted(new Uint8Array(buffer));
@@ -709,7 +741,7 @@ async function previewUploads(env, files2, groupId, helpers, explicitTarget = ""
     if (row.kind === "invalid") continue;
     row.new_id = crypto.randomUUID();
     const target = modules.find((m) => m.id === row.target?.id);
-    const n = await prepareName(env, target?.id || row.new_id, target?.filename || row.filename, { existing: !!target, reserved });
+    const n = await prepareName(env, target?.id || row.new_id, target?.filename || row.filename, { existing: !!target, reserved, keepExt: skipValidate });
     row.effective_filename = n.filename;
     reserved.push(n.filename);
   }
@@ -783,7 +815,8 @@ async function commitUpload(env, input, helpers) {
       const mode = linked ? input.mode === "manual" ? 1 : 0 : target?.manual_override || 0;
       const naming = await prepareName(env, id, target?.filename || descriptor.filename, {
         existing: !!target,
-        requested: input.filename === void 0 ? void 0 : input.filename
+        requested: input.filename === void 0 ? void 0 : input.filename,
+        keepExt: skipValidate
       });
       naming.originals = JSON.stringify([.../* @__PURE__ */ new Set([...JSON.parse(naming.originals), descriptor.filename])]);
       const result = {
@@ -7435,18 +7468,20 @@ function showNewMod(){
   var busy=false;
   showModal('新建模块',
     '<label>模块名称</label><input class="input" id="newModTitle" placeholder="例如：天气组件">'+
+    '<label>文件名（可选）</label><input class="input" id="newModFilename" placeholder="例如：notes.json，不填默认 .js">'+
     '<label>模块代码（JS）</label><textarea class="input" id="newModCode" style="min-height:160px;font-family:monospace;font-size:13px;resize:vertical" placeholder="在此粘贴模块代码..."></textarea>'+
     '<label>新模块分组</label><select class="input" id="newModGroup">'+groupOptions('')+'</select>'+
     '<p style="font-size:12px;color:var(--text2);margin:6px 0 0">保存后直接创建为新模块；名字以这里填的为准。</p>',
     async function(close){
       if(busy) return;
       var title=document.getElementById('newModTitle').value.trim();
+      var filename=document.getElementById('newModFilename').value.trim();
       var code=document.getElementById('newModCode').value;
       if(!title){ toast('请输入模块名称'); return; }
       if(!code.trim()){ toast('请输入模块代码'); return; }
       busy=true;
       try{
-        var r=await api('/api/admin/modules/create',{method:'POST',timeout:120000,json:{title:title,code:code,group_id:document.getElementById('newModGroup').value}});
+        var r=await api('/api/admin/modules/create',{method:'POST',timeout:120000,json:{title:title,code:code,group_id:document.getElementById('newModGroup').value,filename:filename}});
         if(!r||!r.ok) throw new Error(r&&r.error?r.error:'创建失败');
         toast('模块已创建'); close(); await loadAll();
       }catch(e){ toast(e.message); }
@@ -9100,7 +9135,8 @@ var worker_default = {
             const g = await DB.prepare("SELECT id FROM groups WHERE id=?").bind(groupId).first();
             if (!g) throw new Error("分组不存在，请重新选择");
           }
-          const filename = safeFilename(title, crypto.randomUUID());
+          const rawFilename = typeof body.filename === "string" ? body.filename.trim() : "";
+          const filename = rawFilename ? safeFilenameAny(rawFilename, crypto.randomUUID()) : safeFilename(title, crypto.randomUUID());
           const file = new File([code], filename, { type: "application/javascript" });
           const preview = await previewUploads(env, [file], groupId, uploadHelpers, "", true);
           const row = preview.rows[0];
@@ -9448,7 +9484,7 @@ var worker_default = {
         const meta = kvr.metadata || {};
         const etag = meta.u ? 'W/"' + meta.u + '"' : null;
         const h = {
-          "Content-Type": "application/javascript; charset=utf-8",
+          "Content-Type": contentTypeForFilename(named.effective_filename),
           "Content-Disposition": contentDisposition(alias?.alias || named.effective_filename),
           "Access-Control-Allow-Origin": "*",
           "Cache-Control": "public, max-age=300, stale-while-revalidate=600"
@@ -9474,7 +9510,7 @@ var worker_default = {
           const meta = kvr.metadata || {};
           const h = {
             "Content-Disposition": contentDisposition(m.effective_filename),
-            "Content-Type": "application/javascript; charset=utf-8",
+            "Content-Type": contentTypeForFilename(m.effective_filename),
             "Access-Control-Allow-Origin": "*",
             "Cache-Control": "public, max-age=300, stale-while-revalidate=600"
           };
