@@ -646,12 +646,12 @@ function validateFile(buffer, encrypted) {
   if (/^(?:<!doctype\s+html|<html|<head|<body|\{|\[)/i.test(head)) throw new Error("\u6587\u4EF6\u770B\u8D77\u6765\u662F\u7F51\u9875\u6216 JSON\uFF0C\u4E0D\u662F\u6A21\u5757");
   if (!/WidgetMetadata|\bexport\s|\bfunction\b|\b(?:const|let|var)\s/.test(head)) throw new Error("\u65E0\u6CD5\u8BC6\u522B\u6A21\u5757\u5185\u5BB9");
 }
-async function describeFile(file, helpers) {
+async function describeFile(file, helpers, skipValidate = false) {
   if (!/\.js$/i.test(file.name)) throw new Error("\u53EA\u63A5\u53D7 .js \u6587\u4EF6");
   if (file.size > 25 * 1024 * 1024) throw new Error("\u5355\u4E2A\u6587\u4EF6\u4E0D\u80FD\u8D85\u8FC7 25 MB");
   const buffer = await file.arrayBuffer();
   const encrypted = helpers.isEncrypted(new Uint8Array(buffer));
-  validateFile(buffer, encrypted);
+  if (!skipValidate) validateFile(buffer, encrypted);
   const meta = encrypted ? {} : helpers.parseMeta(file.name, new Uint8Array(buffer.slice(0, METADATA_SCAN_BYTES)));
   const hash2 = helpers.toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)));
   return { buffer, descriptor: {
@@ -666,13 +666,13 @@ async function describeFile(file, helpers) {
     hash: hash2
   } };
 }
-async function previewUploads(env, files2, groupId, helpers, explicitTarget = "") {
+async function previewUploads(env, files2, groupId, helpers, explicitTarget = "", skipValidate = false) {
   if (!files2.length || files2.length > 45) throw new Error("\u8BF7\u9009\u62E9 1\uFF5E45 \u4E2A\u6A21\u5757");
   if (files2.reduce((n, f) => n + f.size, 0) > 50 * 1024 * 1024) throw new Error("\u4E00\u6279\u4E0A\u4F20\u603B\u5927\u5C0F\u4E0D\u80FD\u8D85\u8FC7 50 MB\uFF0C\u8BF7\u5206\u6279\u4E0A\u4F20");
   const descriptors = [];
   for (const file of files2) {
     try {
-      descriptors.push((await describeFile(file, helpers)).descriptor);
+      descriptors.push((await describeFile(file, helpers, skipValidate)).descriptor);
     } catch (e) {
       descriptors.push({ filename: file.name, error: String(e.message || e) });
     }
@@ -714,7 +714,7 @@ async function previewUploads(env, files2, groupId, helpers, explicitTarget = ""
     reserved.push(n.filename);
   }
   const id = crypto.randomUUID(), expires = Date.now() + 36e5;
-  await env.DB.prepare("INSERT INTO upload_jobs (id,plan,expires_at) VALUES (?,?,?)").bind(id, JSON.stringify({ rows, group_id: groupId || "" }), expires).run();
+  await env.DB.prepare("INSERT INTO upload_jobs (id,plan,expires_at) VALUES (?,?,?)").bind(id, JSON.stringify({ rows, group_id: groupId || "", skip_validate: !!skipValidate }), expires).run();
   return { ok: true, job_id: id, expires_at: expires, rows };
 }
 async function backupCurrent(env, mod, existingBuffer) {
@@ -741,12 +741,12 @@ async function cleanupOld(env, mod, backup) {
 async function commitUpload(env, input, helpers) {
   const job = await env.DB.prepare("SELECT * FROM upload_jobs WHERE id=?").bind(input.job_id).first();
   if (!job || job.expires_at < Date.now()) throw new Error("\u9884\u89C8\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u6587\u4EF6\u5E76\u9884\u89C8");
-  const plan2 = JSON.parse(job.plan), row = plan2.rows[input.index];
+  const plan2 = JSON.parse(job.plan), row = plan2.rows[input.index], skipValidate = !!plan2.skip_validate;
   if (!row || row.index !== input.index) throw new Error("\u65E0\u6548\u7684\u4E0A\u4F20\u9879\u76EE");
   if (input.action === "skip") return { ok: true, status: "skipped", filename: row.filename };
   if (row.kind === "invalid") throw new Error(row.reason);
   const manualVersion = cleanVersion(input.version);
-  const { buffer, descriptor } = await describeFile(input.file, helpers);
+  const { buffer, descriptor } = await describeFile(input.file, helpers, skipValidate);
   if (descriptor.hash !== row.hash || descriptor.filename !== row.filename) throw new Error("\u6587\u4EF6\u5DF2\u53D8\u66F4\uFF0C\u8BF7\u91CD\u65B0\u9884\u89C8");
   return withModuleLock(env, "upload-catalog", async () => {
     const currentJob = await env.DB.prepare("SELECT plan,expires_at FROM upload_jobs WHERE id=?").bind(input.job_id).first();
@@ -9102,7 +9102,7 @@ var worker_default = {
           }
           const filename = safeFilename(title, crypto.randomUUID());
           const file = new File([code], filename, { type: "application/javascript" });
-          const preview = await previewUploads(env, [file], groupId, uploadHelpers);
+          const preview = await previewUploads(env, [file], groupId, uploadHelpers, "", true);
           const row = preview.rows[0];
           if (row.kind === "invalid" || row.kind === "conflict") throw new Error(row.reason || "该模块无法创建");
           if (row.kind === "identical") throw new Error("已存在内容完全相同的模块「" + (row.target?.title || row.target?.filename || "") + "」，未重复创建");
