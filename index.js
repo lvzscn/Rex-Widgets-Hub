@@ -7717,7 +7717,10 @@ async function saveEditor(){
   if(!ed.id || ed.saving) return;
   var code = document.getElementById('edCode').value;
   var name = document.getElementById('edFilename').value.trim() || ed.filename;
-  if(!/\.js$/i.test(name)) { toast('文件名需要 .js 结尾'); return; }
+  var curDot = (ed.filename || '').lastIndexOf('.');
+  var curExt = curDot > 0 ? ed.filename.slice(curDot + 1) : '';
+  var sameExt = curExt && name.toLowerCase().endsWith('.' + curExt.toLowerCase());
+  if(!/\.js$/i.test(name) && !sameExt && name !== ed.filename) { toast('文件名需要 .js 结尾，或与原文件同后缀'); return; }
   ed.saving = true; edSyncState();
   try{
     var fd = new FormData();
@@ -9075,7 +9078,10 @@ var worker_default = {
             code = code.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
             if (code.length > MAX_SOURCE_BYTES) return json({ error: "\u6E90\u7801\u8D85\u8FC7 3 MB\uFF0C\u8BF7\u6539\u7528\u4E0A\u4F20\u65B9\u5F0F" }, 413);
             const filename2 = (name2 || mod2.filename || "module.js").replace(/[\/\\]/g, "_").trim();
-            if (!/\.js$/i.test(filename2)) return json({ error: "\u6587\u4EF6\u540D\u9700\u8981 .js \u7ED3\u5C3E" }, 400);
+            const curDot2 = (mod2.filename || "").lastIndexOf(".");
+            const curExt2 = curDot2 > 0 ? mod2.filename.slice(curDot2 + 1) : "";
+            const sameExt2 = curExt2 && filename2.toLowerCase().endsWith("." + curExt2.toLowerCase());
+            if (!/\.js$/i.test(filename2) && !sameExt2 && filename2 !== mod2.filename) return json({ error: "文件名需要 .js 结尾，或与原文件同后缀" }, 400);
             const buf = new TextEncoder().encode(code);
             const head = new Uint8Array(buf.slice(0, METADATA_SCAN_BYTES));
             const meta = parseMeta2(filename2, head);
