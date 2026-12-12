@@ -390,6 +390,13 @@ function validateFilename(value) {
     throw Error("\u8BF7\u586B\u5199\u4E0D\u542B\u8DEF\u5F84\u6216\u7279\u6B8A\u5B57\u7B26\u3001\u4EE5 .js \u7ED3\u5C3E\u7684\u6587\u4EF6\u540D\uFF08\u6700\u957F 150 \u5B57\uFF09");
   return value;
 }
+function validateFilenameKeepExt(value, original) {
+  const extOf = (n) => { const s = String(n || ""); const d = s.lastIndexOf("."); return d > 0 ? s.slice(d).toLowerCase() : ""; };
+  const ext = extOf(value);
+  if (typeof value !== "string" || !value.trim() || value !== safeFilenameAny(value) || !ext || (ext !== ".js" && ext !== extOf(original)))
+    throw Error("\u8BF7\u586B\u5199\u4E0D\u542B\u8DEF\u5F84\u6216\u7279\u6B8A\u5B57\u7B26\u3001\u4E0E\u539F\u6587\u4EF6\u540C\u540E\u7F00\u6216 .js \u7ED3\u5C3E\u7684\u6587\u4EF6\u540D\uFF08\u6700\u957F 150 \u5B57\uFF09");
+  return value;
+}
 function urlFilename(raw, fallback = "module.js") {
   try {
     const part = new URL(raw).pathname.split("/").pop();
@@ -456,7 +463,7 @@ async function prepareName(env, id, original, { requested, existing = false, pre
   const byId = new Map(names.map((n) => [n.module_id, n]));
   const occupied = /* @__PURE__ */ new Set([...modules.filter((m) => m.id !== id).map((m) => key(byId.get(m.id)?.filename || safeFilename(m.filename, m.id))), ...reserved.map(key)]);
   const auto = (await namingSettings(env)).auto_clean;
-  const proposed = requested !== void 0 ? validateFilename(requested) : old?.filename || (keepExt ? safeFilenameAny(preferred || original, id) : safeFilename(preferred || original, id, !existing && auto));
+  const proposed = requested !== void 0 ? (keepExt ? validateFilenameKeepExt(requested, original) : validateFilename(requested)) : old?.filename || (keepExt ? safeFilenameAny(preferred || original, id) : safeFilename(preferred || original, id, !existing && auto));
   const filename2 = uniqueName(proposed, id, occupied, keepExt);
   const originals = [...new Set([...old ? JSON.parse(old.originals) : [], original, preferred].filter(Boolean))];
   return {
@@ -683,6 +690,7 @@ function validateFile(buffer, encrypted) {
 async function describeFile(file, helpers, skipValidate = false) {
   if (!skipValidate && !/\.js$/i.test(file.name)) throw new Error("\u53EA\u63A5\u53D7 .js \u6587\u4EF6");
   if (file.size > 25 * 1024 * 1024) throw new Error("\u5355\u4E2A\u6587\u4EF6\u4E0D\u80FD\u8D85\u8FC7 25 MB");
+  if (!file.size) throw new Error("\u6587\u4EF6\u4E3A\u7A7A");
   const buffer = await file.arrayBuffer();
   const encrypted = helpers.isEncrypted(new Uint8Array(buffer));
   if (!skipValidate) validateFile(buffer, encrypted);
@@ -703,6 +711,13 @@ async function describeFile(file, helpers, skipValidate = false) {
 async function previewUploads(env, files2, groupId, helpers, explicitTarget = "", skipValidate = false) {
   if (!files2.length || files2.length > 45) throw new Error("\u8BF7\u9009\u62E9 1\uFF5E45 \u4E2A\u6A21\u5757");
   if (files2.reduce((n, f) => n + f.size, 0) > 50 * 1024 * 1024) throw new Error("\u4E00\u6279\u4E0A\u4F20\u603B\u5927\u5C0F\u4E0D\u80FD\u8D85\u8FC7 50 MB\uFF0C\u8BF7\u5206\u6279\u4E0A\u4F20");
+  const modules = await decorateNames(env, (await env.DB.prepare("SELECT * FROM modules").all()).results || []);
+  if (explicitTarget && !skipValidate && files2.length === 1) {
+    const targetMod = (modules || []).find((m) => m.id === explicitTarget);
+    const extOf = (n) => { const s = String(n || ""); const d = s.lastIndexOf("."); return d > 0 ? s.slice(d).toLowerCase() : ""; };
+    const fileExt = extOf(files2[0].name);
+    if (targetMod && fileExt && fileExt !== ".js" && fileExt === extOf(targetMod.filename)) skipValidate = true;
+  }
   const descriptors = [];
   for (const file of files2) {
     try {
@@ -711,7 +726,6 @@ async function previewUploads(env, files2, groupId, helpers, explicitTarget = ""
       descriptors.push({ filename: file.name, error: String(e.message || e) });
     }
   }
-  const modules = await decorateNames(env, (await env.DB.prepare("SELECT * FROM modules").all()).results || []);
   const rows = planUploads(descriptors, modules || []);
   if (explicitTarget) {
     if (rows.length !== 1) throw new Error("\u6307\u5B9A\u66FF\u6362\u53EA\u652F\u6301\u4E00\u4E2A\u6587\u4EF6");
@@ -7840,7 +7854,7 @@ function copyTextLater(promise){
   return promise.then(function(t){return copyText(t);});
 }
 
-function promptReplace(id){ state.modReplaceId=id; document.getElementById('replaceFileInput').click(); }
+function promptReplace(id){ state.modReplaceId=id; var m=state.modules.find(function(x){return x.id===id;}); var input=document.getElementById('replaceFileInput'); var name=(m&&m.filename)||''; var dot=name.lastIndexOf('.'); var ext=dot>0?name.slice(dot).toLowerCase():''; input.accept=(ext&&ext!=='.js')?ext+',.js,application/javascript,text/javascript':'.js,application/javascript,text/javascript'; input.click(); }
 async function refreshMod(id){ var r=await api('/api/admin/modules/'+id+'/refresh',{method:'POST'}); if(r&&r.ok){ toast('已刷新'); loadAll(); } else toast(r?r.error:'刷新失败'); }
 function editMeta(id){
   var m = state.modules.find(function(x){ return x.id===id; });
@@ -9214,7 +9228,10 @@ var worker_default = {
           const fd = await request.formData();
           const file = fd.get("file");
           if (!(file instanceof File) || !file.name) return json({ error: "No file" }, 400);
-          if (!/\.js$/i.test(file.name)) return json({ error: "\u53EA\u63A5\u53D7 .js \u6587\u4EF6" }, 400);
+          if (!/\.js$/i.test(file.name)) {
+            const extOf = (n) => { const s = String(n || ""); const d = s.lastIndexOf("."); return d > 0 ? s.slice(d).toLowerCase() : ""; };
+            if (!extOf(file.name) || extOf(file.name) !== extOf(mod.filename)) return json({ error: "\u53EA\u63A5\u53D7 .js \u6216\u4E0E\u539F\u6587\u4EF6\u540C\u540E\u7F00\u7684\u6587\u4EF6" }, 400);
+          }
           if (file.size > MAX_FILE_BYTES) return json({ error: "\u6587\u4EF6\u8D85\u8FC7 25 MB" }, 413);
           const preview = await previewUploads(env, [file], "", uploadHelpers, id);
           try {
