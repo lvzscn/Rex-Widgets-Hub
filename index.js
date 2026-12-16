@@ -6570,6 +6570,7 @@ var HTML = String.raw`<!DOCTYPE html>
   --radius:20px;
 }
 .dark{
+  color-scheme:dark;
   --text:#f4f4f6; --text2:#a0a0a8; --text3:#6e6e76;
   --accent:#8b7cf6;
   --bg:#131318;
@@ -6584,6 +6585,7 @@ var HTML = String.raw`<!DOCTYPE html>
 }
 @media(prefers-color-scheme:dark){
   :root:not(.dark):not(.light){
+    color-scheme:dark;
     --text:#f4f4f6; --text2:#a0a0a8; --text3:#6e6e76;
     --accent:#8b7cf6;
     --bg:#131318;
@@ -6598,7 +6600,7 @@ var HTML = String.raw`<!DOCTYPE html>
   }
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scrollbar-gutter:stable}
+html{scrollbar-gutter:stable;background:var(--bg);color-scheme:light}
 body{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;
   color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased;
