@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>Rex</string>
+	<string>Rex Hub</string>
 	<key>CFBundleDisplayName</key>
-	<string>Rex</string>
+	<string>Rex Hub</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.lvzs.rex</string>
 	<key>CFBundleVersion</key>
