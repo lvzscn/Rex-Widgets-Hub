@@ -6552,7 +6552,7 @@ var HTML = String.raw`<!DOCTYPE html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rex Hub">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 /* ===== 清爽深色 · 对标 Forward 设置页 ===== */
 :root{
@@ -6601,7 +6601,6 @@ var HTML = String.raw`<!DOCTYPE html>
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scrollbar-gutter:stable;background:var(--bg);color-scheme:light}
-html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
 body{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;
   color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased;
@@ -8172,7 +8171,7 @@ function renderSettings(){var tm=0,ts=0;state.modules.forEach(function(m){tm++;t
 function getThemePref(){try{return localStorage.getItem('fwh_theme')||'auto';}catch(e){return 'auto';}}
 function sysIsDark(){try{return window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches;}catch(e){return false;}}
 function applyThemeClass(){var pref=getThemePref(),root=document.documentElement;root.classList.remove('dark');root.classList.remove('light');if(pref==='dark')root.classList.add('dark');else if(pref==='light')root.classList.add('light');else if(sysIsDark())root.classList.add('dark');var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',root.classList.contains('dark')?'#131318':'#f2f2f6');}
-function toggleTheme(){var pref=getThemePref();var next=pref==='dark'?'light':(pref==='light'?'auto':'dark');try{localStorage.setItem('fwh_theme',next);}catch(e){}var root=document.documentElement;root.classList.add('theme-anim');applyThemeClass();updateThemeIcon();setTimeout(function(){root.classList.remove('theme-anim');},450);}
+function toggleTheme(){var pref=getThemePref();var next=pref==='dark'?'light':(pref==='light'?'auto':'dark');try{localStorage.setItem('fwh_theme',next);}catch(e){}applyThemeClass();updateThemeIcon();}
 function updateThemeIcon(){var btn=document.getElementById('btnThemeToggle');if(!btn)return;var pref=getThemePref();btn.innerHTML=pref==='dark'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/></svg>':(pref==='light'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.173 14.83a4 4 0 1 1 5.657 -5.657"/><path d="M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914"/><path d="M3 12h1"/><path d="M12 3v1"/><path d="M5.6 5.6l.7 .7"/><path d="M3 21l18 -18"/></svg>');btn.title=pref==='dark'?'黑夜（点按切换）':(pref==='light'?'白天（点按切换）':'自动（点按切换）');}
 updateThemeIcon();
 try{var _mq=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):null;if(_mq){var _onSys=function(){if(getThemePref()==='auto'){applyThemeClass();updateThemeIcon();}};if(_mq.addEventListener)_mq.addEventListener('change',_onSys);else if(_mq.addListener)_mq.addListener(_onSys);}}catch(e){}
