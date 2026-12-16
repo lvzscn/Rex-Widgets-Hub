@@ -22,8 +22,9 @@ swiftc \
   "$SRC_DIR/main.swift"
 
 cp "$SRC_DIR/Info.plist" "$APP_DIR/Info.plist"
-# 图标从站里现拉(仓库只存文本),512 原图 + sips 放大一份 1024
-curl -fsSL "https://rex.jane77u.gq/app-icons/rex-mulberry-v1-512.png" -o "$APP_DIR/AppIcon512.png"
+# 图标:紫色版(#6d5ef2)以 base64 文本存仓库,打包时解码转 PNG
+base64 -D -i "$SRC_DIR/AppIcon.jpg.b64" -o "$BUILD_DIR/AppIcon.jpg"
+sips -s format png "$BUILD_DIR/AppIcon.jpg" --out "$APP_DIR/AppIcon512.png" >/dev/null
 cp "$APP_DIR/AppIcon512.png" "$APP_DIR/AppIcon1024.png"
 sips -z 1024 1024 "$APP_DIR/AppIcon1024.png" >/dev/null
 
