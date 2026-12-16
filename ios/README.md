@@ -9,8 +9,8 @@
 仓库里需要有 `.github/workflows/build-ipa.yml`(内容见同目录 `build-ipa.yml`,
 该文件须由仓库主人在 GitHub 网页手动添加,App 集成无 workflow 写权限)。
 
-添加后:仓库 Actions 页 → Build Rex IPA → Run workflow,
-跑完在该次运行页面底部下载 `Rex-ipa` 产物,解压得 `Rex.ipa`(未签名)。
+添加后:仓库 Actions 页 → Build Rex Hub IPA → Run workflow,
+跑完在该次运行页面底部下载 `RexHub-ipa` 产物,解压得 `RexHub.ipa`(未签名)。
 
 ## 安装
 

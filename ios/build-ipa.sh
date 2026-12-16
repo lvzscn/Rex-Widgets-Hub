@@ -30,8 +30,8 @@ sips -z 1024 1024 "$APP_DIR/AppIcon1024.png" >/dev/null
 
 # 未签名 IPA:Payload 文件夹打包即可,签名交给 AltStore/SideStore
 cd "$BUILD_DIR"
-zip -qr "../$APP_NAME.ipa" Payload
+zip -qr "../RexHub.ipa" Payload
 cd - >/dev/null
 
-echo "Done: ios/$APP_NAME.ipa"
-ls -lh "ios/$APP_NAME.ipa"
+echo "Done: ios/RexHub.ipa"
+ls -lh "ios/RexHub.ipa"
