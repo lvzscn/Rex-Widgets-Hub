@@ -6794,7 +6794,7 @@ background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(124,
 .row>*{position:relative;z-index:1}
 /* 玻璃 dock */
 .dock{background:rgba(255,255,255,.72)!important;backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
-border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 12px 40px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.7)!important;border-radius:28px!important;padding:8px!important}
+border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 12px 40px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.7)!important;border-radius:28px!important;padding:8px 1px!important}
 .dark .dock{background:rgba(22,22,30,.55)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:0 12px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)!important}
 .ios-search{display:inline-flex;align-items:center;height:40px;width:170px;padding:0 14px;border-radius:999px;background:#EDEDF0;border:1px solid transparent;flex-shrink:0;min-width:0}
 .ios-search:focus-within{background:#E2E2E6;border-color:#C6C6CC}
