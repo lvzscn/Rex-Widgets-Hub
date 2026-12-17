@@ -6813,7 +6813,7 @@ border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 12px 40px rgba(0,0,0,.14
 .dark .ios-search-input{color:#FAFAFA}
 .dark .ios-search-input::placeholder{color:#6B6B6B}
 .dark .ios-search-x{background:#141414;color:#525252}
-.dock-item{flex-direction:row!important;gap:7px!important;padding:10px 18px!important;border-radius:20px!important;font-size:13.5px!important;white-space:nowrap!important;flex-shrink:0}
+.dock-item{flex-direction:row!important;gap:7px!important;padding:10px 12px!important;border-radius:20px!important;font-size:13.5px!important;white-space:nowrap!important;flex-shrink:0}
 .dock{max-width:calc(100vw - 40px)}
 .dock-item .d-label{font-size:13.5px!important}
 .dock-item .d-icon svg{width:17px!important;height:17px!important}
