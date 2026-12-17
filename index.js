@@ -6712,6 +6712,7 @@ label.lbl{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;di
 /* ---- 底部 dock ---- */
 .dock{position:fixed;left:50%;transform:translateX(-50%) translateZ(0);will-change:transform;bottom:calc(-12px + env(safe-area-inset-bottom,0px));}
 @media not all and (display-mode:standalone){.dock{bottom:12px}}
+html.in-app .dock{bottom:calc(-12px + env(safe-area-inset-bottom,0px))}
 .dock{display:flex;gap:4px;padding:8px;background:var(--card);border:1px solid var(--card-brd);border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.16);z-index:100}
 .dock-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 20px;border-radius:19px;cursor:pointer;border:none;background:transparent;font-family:inherit;transition:all .15s;color:var(--text3)}
 .dock-item .d-icon{display:flex;align-items:center;justify-content:center}
@@ -6827,7 +6828,7 @@ ${iconStyles}
 ${filenameStyles}
 ${duplicatesStyles}
 </style>
-<script>try{var v=null;try{v=localStorage.getItem('fwh_theme')}catch(_e){}var d=document.documentElement;if(v==='dark')d.classList.add('dark');else if(v==='light')d.classList.add('light');else if(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)d.classList.add('dark');var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',d.classList.contains('dark')?'#131318':'#f2f2f6');}catch(e){try{if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.classList.add('dark')}catch(_e2){}}
+<script>try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.theme)document.documentElement.classList.add('in-app');}catch(_e){}try{var v=null;try{v=localStorage.getItem('fwh_theme')}catch(_e){}var d=document.documentElement;if(v==='dark')d.classList.add('dark');else if(v==='light')d.classList.add('light');else if(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)d.classList.add('dark');var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',d.classList.contains('dark')?'#131318':'#f2f2f6');}catch(e){try{if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.classList.add('dark')}catch(_e2){}}
 // 磁吸按钮
 document.querySelectorAll('.btn-mag').forEach(function(btn){
   var R = 70;
