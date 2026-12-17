@@ -6710,7 +6710,7 @@ body{
 label.lbl{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;display:block;margin-top:14px}
 /* ---- 工具 ---- */
 /* ---- 底部 dock ---- */
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:8px;background:var(--card);border:1px solid var(--card-brd);border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.16);z-index:100}
+.dock{position:fixed;left:50%;transform:translateX(-50%) translateZ(0);will-change:transform;bottom:calc(-12px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:8px;background:var(--card);border:1px solid var(--card-brd);border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.16);z-index:100}
 .dock-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 20px;border-radius:19px;cursor:pointer;border:none;background:transparent;font-family:inherit;transition:all .15s;color:var(--text3)}
 .dock-item .d-icon{display:flex;align-items:center;justify-content:center}
 .dock-item .d-icon svg{width:21px;height:21px}
