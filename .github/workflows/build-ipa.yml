@@ -2,8 +2,6 @@ name: Build Rex Hub IPA
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 * * * *"
   push:
     paths:
       - "ios/**"
