@@ -5773,7 +5773,7 @@ button.module-tag:hover{filter:brightness(.95)}
 .dark .hub-source-bar .hub-sync-failed{color:#f4bf7b}
 @media(max-width:420px){.hub-source-bar{flex-wrap:wrap;row-gap:8px}}
 .hub-source-sort{display:flex;align-items:center;flex:0 0 auto;margin-left:auto;min-width:0;color:var(--text2);position:relative}.hub-source-sort svg{position:absolute;right:20px;width:15px;height:15px;pointer-events:none;color:var(--text)}
-.hub-source-sort select{width:112px;max-width:100%;padding:0 36px 0 20px;color:var(--text);cursor:pointer;background:var(--field);appearance:none;-webkit-appearance:none}
+.hub-source-sort select{width:56px;max-width:100%;padding:0 36px 0 20px;color:var(--text);cursor:pointer;background:var(--field);appearance:none;-webkit-appearance:none}
 .hub-source-bar :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .hub-all-progress{font-size:12px;color:var(--text2);line-height:1.6;margin:0 0 10px;overflow-wrap:anywhere}
 .link-dupe-item{display:block;padding:10px;border:1px solid var(--div);border-radius:10px;margin:7px 0;font-size:13px;overflow-wrap:anywhere}.link-dupe-item small{display:block;font-size:11px;color:var(--text2);margin:4px 0 0 23px}
