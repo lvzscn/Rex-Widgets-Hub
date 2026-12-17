@@ -6819,6 +6819,7 @@ border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 12px 40px rgba(0,0,0,.14
 .dock-item .d-icon svg{width:17px!important;height:17px!important}
 .dock-item.active{background:linear-gradient(135deg,#7c6cf6,#5b4fe0)!important;color:#fff!important;box-shadow:0 4px 16px rgba(124,108,246,.4)}
 .dock-item{position:relative}.dock-item.active{background:transparent!important;box-shadow:none!important}.dock-item.active::before{content:"";position:absolute;top:0;bottom:0;left:7px;right:7px;border-radius:20px;background:linear-gradient(135deg,#7c6cf6,#5b4fe0);box-shadow:0 4px 16px rgba(124,108,246,.4)}.dock-item .d-icon,.dock-item .d-label{position:relative;z-index:1}
+.dock{justify-content:space-between}.dock-item{flex:1 1 0!important;min-width:0}
 @media(max-width:460px){.dock-item{padding:10px 11px!important;gap:4px!important}.dock{gap:0}}
 /* 磁吸按钮 */
 .btn-mag{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s!important;will-change:transform}
