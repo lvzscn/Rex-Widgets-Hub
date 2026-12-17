@@ -5764,7 +5764,7 @@ button.module-tag:hover{filter:brightness(.95)}
 .dark .module-origin-link{color:#8bd8cc;background:rgba(45,212,191,.12)}
 #modulesList .rex-import{min-width:44px}
 .hub-source-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 12px}
-.hub-source-bar .hub-sync-all,.hub-source-sort select{box-sizing:border-box;height:44px;min-height:44px;border-radius:12px;font:inherit;font-size:12px;font-weight:600;line-height:1.3;margin:0}
+.hub-source-bar .hub-sync-all,.hub-source-sort select{box-sizing:content-box;height:44px;min-height:44px;border-radius:12px;font:inherit;font-size:12px;font-weight:600;line-height:1.3;margin:0}
 .hub-source-bar .hub-sync-all{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 112px;width:112px;height:44px;box-sizing:border-box;padding:0 12px;white-space:nowrap}
 .hub-sync-all svg{width:15px;height:15px;flex:none}.hub-sync-all[aria-busy=true] svg{animation:hub-sync-turn 1.2s linear infinite}
 @keyframes hub-sync-turn{to{transform:rotate(360deg)}}
