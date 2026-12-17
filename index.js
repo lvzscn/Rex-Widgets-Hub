@@ -2615,7 +2615,7 @@ var managementStyles = String.raw`
  #page-modules .actions{min-width:0;gap:6px}
  #page-modules .ios-search{width:auto;flex:1;min-width:70px;padding:0 10px;flex-shrink:1}
  #page-modules .actions>.btn{flex-shrink:0;white-space:nowrap;padding:8px 10px;font-size:12px;gap:4px}
- .dock{width:calc(100vw - 24px);max-width:420px;box-sizing:border-box;gap:2px}
+ .dock{width:calc(100vw - 48px);max-width:420px;box-sizing:border-box;gap:2px}
  .dock-item{flex:1;min-width:0;flex-shrink:1!important;padding:10px 6px!important;gap:4px!important;justify-content:center}
  #modulesList .mod-grip{width:20px}
 }
@@ -6713,7 +6713,7 @@ label.lbl{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;di
 .dock{position:fixed;left:50%;transform:translateX(-50%) translateZ(0);will-change:transform;bottom:calc(-12px + env(safe-area-inset-bottom,0px));}
 @media not all and (display-mode:standalone){.dock{bottom:12px}}
 html.in-app .dock{bottom:calc(-12px + env(safe-area-inset-bottom,0px))}
-.dock{display:flex;gap:4px;padding:8px;background:var(--card);border:1px solid var(--card-brd);border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.16);z-index:100}
+.dock{display:flex;gap:4px;padding:8px 1px;background:var(--card);border:1px solid var(--card-brd);border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.16);z-index:100}
 .dock-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 20px;border-radius:19px;cursor:pointer;border:none;background:transparent;font-family:inherit;transition:all .15s;color:var(--text3)}
 .dock-item .d-icon{display:flex;align-items:center;justify-content:center}
 .dock-item .d-icon svg{width:21px;height:21px}
