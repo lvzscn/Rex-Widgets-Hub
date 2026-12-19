@@ -22,6 +22,8 @@ swiftc \
   "$SRC_DIR/main.swift"
 
 cp "$SRC_DIR/Info.plist" "$APP_DIR/Info.plist"
+mkdir -p "$APP_DIR/zh-Hans.lproj" "$APP_DIR/en.lproj"
+touch "$APP_DIR/zh-Hans.lproj/InfoPlist.strings" "$APP_DIR/en.lproj/InfoPlist.strings"
 # 图标:紫色版(#6d5ef2)以 base64 文本存仓库,打包时解码转 PNG
 base64 -D -i "$SRC_DIR/AppIcon.jpg.b64" -o "$BUILD_DIR/AppIcon.jpg"
 sips -s format png "$BUILD_DIR/AppIcon.jpg" --out "$APP_DIR/AppIcon512.png" >/dev/null
